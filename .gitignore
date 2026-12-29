@@ -1,0 +1,13 @@
+build/
+dist/
+third_party/mesa/*.dll
+third_party/sdl/*.dll
+# Never the PokeMMO client or ROMs in this repository
+client/
+roms/
+PokeMMO*.exe
+PokeMMO*.zip
+*.nds
+*.gba
+*.pfx
+.DS_Store

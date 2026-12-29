@@ -1,0 +1,132 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+  workflow_call:   # used by release.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    # Pinned version: windows-latest uses Visual Studio 2026, and the script targets Visual Studio 2022.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        # Windows PowerShell 5.1: the certificate commands are native there.
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show the tools
+        run: |
+          cmake --version
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -version "[17,18)" -property installationPath
+          Write-Host "Visual Studio: $vs"
+          Get-ChildItem "$vs\VC\Tools\MSVC" | ForEach-Object {
+            Write-Host "MSVC $($_.Name), x64 UWP libraries: $(Test-Path (Join-Path $_.FullName 'lib\x64\store'))"
+          }
+          Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" | ForEach-Object { Write-Host "SDK $($_.Name)" }
+
+      - name: Get Mesa
+        env:
+          # Pinned version and hash: change both together, after checking the new archive.
+          MESA_URL: https://github.com/XboxEmulationHub/mesa-uwp/releases/download/26.3.1/26.3.1.zip
+          MESA_SHA256: fa21af753668225f1d7c6f180e51f3f1066a5bf01a5a8bb9e6f97e9186d2b083
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $zip = Join-Path $env:RUNNER_TEMP "mesa.zip"
+          $folder = Join-Path $env:RUNNER_TEMP "mesa"
+          Invoke-WebRequest -Uri $env:MESA_URL -OutFile $zip -UseBasicParsing
+          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($actual -ne $env:MESA_SHA256) { throw "SHA-256 mismatch: $actual" }
+          Expand-Archive $zip -DestinationPath $folder
+          # Only the DLLs the loader uses.
+          New-Item "third_party\mesa" -ItemType Directory -Force | Out-Null
+          foreach ($name in "opengl32.dll", "libgallium_wgl.dll", "spirv_to_dxil.dll", "z-1.dll") {
+            Copy-Item (Join-Path $folder "bin\$name") -Destination "third_party\mesa"
+          }
+
+      - name: Take dxil.dll from the Windows SDK
+        run: |
+          $ErrorActionPreference = "Stop"
+          # Missing from the Mesa archive, which needs it to validate shaders.
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10"
+          $dxil = @(Get-ChildItem "$kits\Redist\D3D\x64\dxil.dll", "$kits\bin\10.*\x64\dxil.dll" -ErrorAction SilentlyContinue) |
+            Sort-Object { $v = $_.VersionInfo; [version]::new($v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart) } |
+            Select-Object -Last 1
+          if (-not $dxil) { throw "dxil.dll not found in the Windows SDK" }
+          $signature = Get-AuthenticodeSignature $dxil.FullName
+          if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "O=Microsoft Corporation") {
+            throw "Invalid Microsoft signature: $($dxil.FullName)"
+          }
+          Write-Host "$($dxil.FullName), version $($dxil.VersionInfo.FileVersion)"
+          Copy-Item $dxil.FullName -Destination "third_party\mesa"
+
+      - name: Get SDL3-UWP
+        env:
+          SDL_URL: https://github.com/XboxEmulationHub/SDL3-UWP/releases/download/release-uwp-3.4.22-1/SDL-UWP.zip
+          SDL_SHA256: f4c22b3c091b71aebe07812bb14f520305b01ab4ea351ece35859b798df60743
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $zip = Join-Path $env:RUNNER_TEMP "sdl.zip"
+          $folder = Join-Path $env:RUNNER_TEMP "sdl"
+          Invoke-WebRequest -Uri $env:SDL_URL -OutFile $zip -UseBasicParsing
+          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($actual -ne $env:SDL_SHA256) { throw "SHA-256 mismatch: $actual" }
+          Expand-Archive $zip -DestinationPath $folder
+          New-Item "third_party\sdl" -ItemType Directory -Force | Out-Null
+          Copy-Item (Join-Path $folder "bin\SDL3.dll") -Destination "third_party\sdl"
+
+      - name: Build and sign
+        run: .\build.ps1
+
+      - name: Check the package
+        run: |
+          $ErrorActionPreference = "Stop"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $mesa = @("opengl32.dll", "libgallium_wgl.dll", "spirv_to_dxil.dll", "z-1.dll", "dxil.dll")
+          $application = "PokeMMO-XUWP"
+          $package = Get-ChildItem "dist\$application\$application.*" | Where-Object { $_.Extension -in ".appx", ".msix" } | Select-Object -First 1
+          if (-not $package) { throw "Package not found: $application" }
+          $archive = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try {
+            $names = @($archive.Entries | ForEach-Object { $_.FullName -replace "\\", "/" })
+            $names | Sort-Object | ForEach-Object { Write-Host $_ }
+            $entry = $archive.Entries | Where-Object { $_.FullName -eq "AppxManifest.xml" }
+            $reader = New-Object IO.StreamReader($entry.Open())
+            $manifest = $reader.ReadToEnd()
+            $reader.Dispose()
+          } finally { $archive.Dispose() }
+          foreach ($name in @("PokeMMO-XUWP.exe", "SDL3.dll", "AppxSignature.p7x") + $mesa) { if ($names -notcontains $name) { throw "Missing from the package: $name" } }
+          if ($names -match "(^|/)PokeMMO(?!-XUWP\.exe$)[^/]*\.(exe|zip)$") { throw "The PokeMMO client must never be in the package" }
+          if ($manifest -notmatch "Name=`"$application`"") { throw "Unexpected identity in the manifest" }
+          # Outbound access only, limited by loader/network.cpp.
+          $network = @([regex]::Matches($manifest, 'Name="(internetClient\w*|privateNetwork\w*)"') | ForEach-Object { $_.Groups[1].Value }) -join ","
+          if ($network -cne "internetClient") { throw "Unexpected network capabilities in the manifest: '$network'" }
+          if ($manifest -notmatch "codeGeneration") { throw "codeGeneration capability missing" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PokeMMO-XUWP
+          path: |
+            dist/PokeMMO-XUWP/
+            README.md
+            loader/README.md
+            LICENSE
+            THIRD-PARTY-NOTICES.md
+          if-no-files-found: error
+          retention-days: 14

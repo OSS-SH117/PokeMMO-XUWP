@@ -1,0 +1,111 @@
+# Technical guide
+
+UWP app that starts the official client with a real window, OpenGL and a **network limited to PokeMMO's servers**.
+The gamepad also works as a mouse and keyboard. Unofficial project; the client is not included.
+
+> **Status:** version 0.9.0 works on Xbox Series, including from a USB drive. Tested: signing in, chat, more than an hour of play, 60 FPS full screen,
+> sound, ROMs, menus, keyboard, pausing and resuming, and new sessions on later days.
+
+The app's technical identity is `PokeMMO-XUWP`: do not change it after installing, or the console would treat it as another app, without the installed
+client and settings.
+
+To understand how the Windows client runs on the console, see [docs/PORTING.md](../docs/PORTING.md).
+
+To install and play, see the [main guide](../README.md#installation).
+
+## Results
+
+| Result | Meaning |
+|---|---|
+| `RUNNING` | The game has been running for less than 5 minutes. The report is updated every 30 seconds |
+| `SUCCESS` | Window open and active for 5 minutes, pauses excluded. The game goes on |
+| `CLOSED` | App closed from the console before 5 minutes, noticed at the next launch |
+| `NO WINDOW` | No window after 3 minutes |
+| `FROZEN` | The game has not read its window events for 60 seconds |
+| `EXITED` | The game wanted to close; the journal says through which function |
+| `RESTART` | The game wanted to restart, for example after a settings change: launch the app again |
+| `EXCEPTION` | Unhandled error, detailed in the journal |
+| `CRASH` | Sudden stop, noticed at the next launch |
+| `NOT STARTED` | The game did not start: missing files, memory, SDL, Mesa or hook |
+| `LOADER ERROR` | The loader itself failed; the report gives the error |
+
+The controls are listed in the [main guide](../README.md#controls). L3 and R3 are never passed to the game, and the text you type is never written to
+the loader's journal.
+
+## Where the client is
+
+At launch, the loader ([storage.cpp](storage.cpp)) looks for a `PokeMMO-Client` folder at the root of `E:`, `F:`, then `G:`. It uses the first one that
+contains the client and accepts new files. The game then runs directly from it: nothing is copied, and settings, logs and updates stay on the drive.
+Otherwise, or if the console refuses to load `PokeMMO.exe` from the drive, the loader uses `LocalState\client`.
+
+This needs the `removableStorage` and `broadFileSystemAccess` capabilities. The loader opens nothing else on the drive. Its own files, such as
+`report.txt` and `journal.txt`, stay in `LocalState`. The idea comes from [openmohaa-UWP](https://github.com/caorthann-celt/openmohaa-UWP); no code was
+copied.
+
+## What the loader changes
+
+- `PokeMMO.exe` is modified neither on disk nor in its code. Only its import tables are adapted, in memory, along with those of `lwjgl.dll`, which
+  loads SDL.
+- `mmo64.dll` is left as is.
+- **Relay** ([relay.cpp](relay.cpp)): `mmo64.dll` looks up its own Windows functions and does not find them all on Xbox. The loader completes two
+  Windows tables, in memory and in this process only: the registry functions in `advapi32.dll`, which are only forwarders on Xbox, and the ones that
+  list programs, added to `kernelbase.dll`. They all lead to the real Windows functions: requests and answers pass through unchanged. The journal
+  records only the names of the functions and the number of calls.
+- An Xbox app sees very few programs: 2 when measured, including itself. This check therefore sees less than on a PC, because of the console and
+  not of the loader.
+- This check also asks for the list of DLLs loaded by the game. It can therefore see SDL3-UWP and Mesa: the loader does not hide them.
+- **SDL3** is replaced by [SDL3-UWP](https://github.com/XboxEmulationHub/SDL3-UWP) 3.4.22-1, checked by SHA-256, and **OpenGL** by Mesa UWP. The
+  client expects SDL 3.4.12: all its functions exist in this version.
+- Mesa forces 3840 x 2160 on Xbox Series X. The loader does not give it the console model: Mesa then uses the real window size, like SDL and the game.
+- The game runs on the window's thread, the only one UWP allows to read its events.
+- The game's error messages go to the journal, and links to the browser are refused.
+- No new process is allowed.
+
+## Network
+
+The manifest declares `internetClient`, outbound access only. The loader then accepts only:
+
+- the app talking to itself;
+- the HTTPS port (443) of `dl.pokemmo.com`, `files.pokemmo.com`, `dl.pokemmo.eu`, `files.pokemmo.eu` and `dl.pokemmo.download`, which the client
+  uses for its news and updates;
+- `loginserver.pokemmo.com` and `gameserver.pokemmo.com`, to sign in and play. The port is recorded;
+- the chat server, `185.180.13.136` and its IPv6 address, port 7780 only. If PokeMMO changes it, the journal will show the new one.
+
+Everything else is refused and recorded in the journal.
+
+**Risk:** PokeMMO's rules forbid virtual machines, including Hyper-V, and modifying the client. The Xbox system is based on Hyper-V, and the loader
+adapts the client in memory. Signing in can therefore lead to a ban, possibly of all the accounts of the same person. The loader hides none of this
+from the game. At the first warning, stop.
+
+This filter watches the network functions of `PokeMMO.exe`. The client's other DLLs mention no network library, but a call deliberately hidden in one
+of them, `mmo64.dll` for example, would not be seen.
+
+The client can also update itself. At launch, the journal reports a version different from the one studied.
+
+## Privacy
+
+`journal.txt` includes the game's messages and the end of `client\log\console.log`. Read them before sharing.
+
+## Build the app
+
+Players do not need this: they install a [release](https://github.com/OSS-SH117/PokeMMO-Xbox/releases).
+
+**With GitHub Actions:** the **Build** workflow runs each time code is pushed, or manually from the **Actions** tab. Its result is the `PokeMMO-XUWP`
+artifact, kept for 14 days.
+
+**On Windows:** you need Visual Studio 2022 with the UWP workload and its C++ tools, a Windows 10/11 SDK, and CMake 3.24 or later.
+
+1. Add the DLLs listed in [third_party/README.md](../third_party/README.md).
+2. Run `.\build.ps1`. The script runs the tests, builds the app and creates a test certificate in your personal store.
+3. The package, its certificate and its dependency are in `dist\PokeMMO-XUWP`.
+
+Never add the PokeMMO client or ROMs to the repository.
+
+## Publish a release
+
+1. Change the version in [Package.appxmanifest.in](Package.appxmanifest.in), push, and test the result of the **Build** workflow on a console.
+2. In the **Actions** tab, run the **Release** workflow. It builds the app again, creates the tag from this version, and publishes `PokeMMO-XUWP.zip` with
+   its SHA-256. By default it is marked as a pre-release.
+3. Edit the release on GitHub to describe the changes.
+
+Each build creates a new certificate. If a console refuses an update for this reason, players must uninstall the old version first.

@@ -1,0 +1,152 @@
+# PokeMMO-XUWP
+
+Play PokeMMO on your Xbox Series console. This app runs the official Windows client in Developer Mode, without modifying the `PokeMMO.exe` file.
+
+**What works:** signing in, chat, playing at 60 FPS in full screen for more than an hour, sound, the controller, running from a USB drive, and pausing
+and resuming. The controller can also act as a mouse and a keyboard.
+
+> **Before you start:** this is an unofficial project, not affiliated with or endorsed by PokeMMO. It should work, but **your account could be banned**.
+> Use an account you are ready to lose, and stop at the first warning or temporary ban. You use it at your own risk: see [Account risk](#account-risk).
+> The client and ROMs are not included.
+
+## Installation
+
+In short: install the app, copy the PokeMMO folder and your ROMs to a USB drive, plug it in and play.
+
+### What you need
+
+- An Xbox Series console with **Developer Mode** enabled: see [Microsoft's guide](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
+- A computer on the same network, to open the console's **Device Portal** in a browser. Its address is shown in Dev Home.
+- The official **Windows ZIP** of PokeMMO, downloaded from the PokeMMO website.
+- Your own ROMs. Black or White is required.
+- A USB drive, NTFS if possible, that is **not** set up for Xbox games. You can also [do without it](#installing-without-a-usb-drive).
+
+### 1. Download the app
+
+1. Open the [Releases page](https://github.com/OSS-SH117/PokeMMO-Xbox/releases) and download `PokeMMO-XUWP.zip` from the latest version.
+2. Extract it on your computer.
+
+Only download the app from this page.
+
+### 2. Install it on the console
+
+1. In the Device Portal, add an app and choose `PokeMMO-XUWP.msix`.
+2. Add `Microsoft.VCLibs.x64.14.00.appx` as a dependency, then start the installation.
+3. In Dev Home, open the app's details and change its type from **App** to **Game**. Without this, the game does not get enough memory.
+
+### 3. Prepare the USB drive
+
+1. Extract the official PokeMMO ZIP on your computer, into a folder named exactly `PokeMMO-Client`.
+2. Put your `.nds` and `.gba` files in its `roms` folder. Their names do not matter.
+3. Copy `PokeMMO-Client` to the root of the USB drive. You should get this:
+
+```text
+E:\
+└── PokeMMO-Client\
+    ├── PokeMMO.exe
+    ├── data\
+    │   ├── resources.zip      (do not extract it)
+    │   └── ...
+    ├── roms\
+    │   ├── your-black-or-white-rom.nds
+    │   └── your-other-roms.gba
+    ├── config\
+    └── ...                    (keep all the other files from the ZIP)
+```
+
+`PokeMMO.exe` must be directly inside `PokeMMO-Client`, not in a second folder. The ZIP alone is not read from the drive.
+
+### 4. Play
+
+Plug the drive into the console, then launch the app. The game runs from the drive and saves its settings there.
+**Keep the drive plugged in while you play.**
+
+## Controls
+
+The gamepad works as usual in the game. The loader adds a mouse and a keyboard for the screens that need them, such as the login page.
+
+| Control | Effect |
+|---|---|
+| L3 (left stick click) | Shows or hides the cursor |
+| Left stick | Moves the cursor |
+| RT or A | Left click |
+| LT | Right click |
+| Right stick, up and down | Wheel |
+| R3 (right stick click) | Opens or closes the console keyboard. Select the text field first |
+
+While the cursor or keyboard is in use, the game does not receive the other gamepad buttons.
+
+## If something goes wrong
+
+In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-XUWP`, then `report.txt`: it gives the result and its cause. The [technical guide](loader/README.md#results) explains each result.
+
+| Problem | What to check |
+|---|---|
+| The app closes right away | Read `report.txt`. Without a USB drive, the first launch always does this |
+| "less than 4.5 GB" | Set the app type to **Game** in Dev Home |
+| "client missing or incomplete" | The name of the folder or ZIP, and that it is the Windows version. `journal.txt` gives a reason for each "USB drive" line |
+| The USB drive is "not available" or "read-only" | Plug it in before launching the app. On a Windows PC, open the properties of `PokeMMO-Client`, then **Security**, and give full control to **ALL APPLICATION PACKAGES** |
+| On a Mac, ROMs are reported as invalid | Hidden `._` files may be next to them on the drive. Remove them with `dot_clean -m "/Volumes/YOUR_DRIVE/PokeMMO-Client"` |
+| The console refuses an update | Follow the steps in [Updating](#updating) |
+| The game shows a warning about your account or client, or you are banned | Stop using the loader and uninstall it: see [Account risk](#account-risk) |
+
+`journal.txt` has more details. It includes messages from the game: read it before sharing it.
+
+## Updating
+
+Download the new release and install it the same way, over the old version. The client, ROMs and settings are kept.
+
+If the console refuses the update, its certificate has changed: uninstall the app, then install the new version. What is on the USB drive is not affected.
+
+**Without a USB drive,** uninstalling deletes the client, ROMs and settings. First copy `client\roms` and `client\config` from `LocalState` to your
+computer. After installing, add the client again, then copy the two folders back into `LocalState\client`.
+
+## Installing without a USB drive
+
+If the app does not find the folder on a USB drive, it uses its own storage on the console:
+
+1. Launch the app once. It closes right away and creates its folder.
+2. In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-XUWP`.
+3. Copy the official ZIP there and name it exactly `PokeMMO-Client.zip`. **Do not extract it.**
+4. Launch the app again. The screen stays empty while the client is installed, then the game opens.
+5. Close the app and copy your ROMs into `LocalState\client\roms`. Once the game works, you can delete `PokeMMO-Client.zip`.
+
+## Account risk
+
+Signing in and playing worked in our tests, without a ban. However, this loader has only been tested by one person, and PokeMMO has not approved it.
+
+According to [PokeMMO's support page on client tampering](https://support.pokemmo.com/knowledgebase/article/tampering-ban):
+
+- for less severe cases, temporary bans are used as a warning, and they get longer each time until the cause is removed;
+- an account can also be closed permanently, in particular for repeated offenses or for bypassing their checks.
+
+**At the first warning or temporary ban, stop using this loader and uninstall it.** If you continue, you risk losing your account for good.
+
+Why there is a risk: the loader does not modify `PokeMMO.exe` on disk, but it changes some of its links to Windows in memory. It also completes Windows
+function tables read by `mmo64.dll`, a PokeMMO library that checks the system. The [technical guide](loader/README.md#what-the-loader-changes) gives the
+details.
+
+The client and ROMs are not included. Do not use an account you are not ready to lose. You use this software at your own risk; the author is not
+responsible for bans or any other loss.
+
+## Project status
+
+This is a personal project, maintained in my free time. Bug reports are welcome, but I may not answer or accept every change. You are free to fork it.
+If you would like to take over the project, open an issue.
+
+## Learn more
+
+- [How it works](docs/PORTING.md): how a Windows program runs on Xbox, in simple terms.
+- [Technical guide](loader/README.md): results, changes made in memory, network rules, privacy, and how to build the app and publish a release.
+
+## Transparency
+
+- This project was made by [OSS-SH117](https://github.com/OSS-SH117) with the help of [Claude Code](https://claude.com/claude-code), Anthropic's AI
+  assistant, credited as co-author. Claude wrote most of the code and documentation; the maintainer directs the project and tests it on the console.
+- Commits made with Claude carry a `Co-Authored-By` line.
+- Nothing is described as working on Xbox until it has been tested on a console.
+- No PokeMMO client, ROM, Microsoft or Nintendo file is, or will be, added to this repository.
+
+## License
+
+The source code is under the [MIT license](LICENSE). Other components keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

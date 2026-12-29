@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap mp rescap">
+  <Identity Name="PokeMMO-XUWP" Publisher="CN=PokeMMO-XUWP" Version="0.9.0.0" ProcessorArchitecture="x64"/>
+  <mp:PhoneIdentity PhoneProductId="b14c6499-40b5-4bfb-97b7-f72c726903d0" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+  <Properties>
+    <DisplayName>PokeMMO-XUWP</DisplayName>
+    <PublisherDisplayName>PokeMMO-XUWP</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.18362.0" MaxVersionTested="10.0.22621.0"/>
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US"/>
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="PokeMMO-XUWP.exe" EntryPoint="PokeMMOXUWP.App">
+      <uap:VisualElements DisplayName="PokeMMO-XUWP" Description="Unofficial Xbox loader for the PokeMMO client" BackgroundColor="#107C10"
+        Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:SplashScreen Image="Assets\SplashScreen.png"/>
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <!-- internetClient only: loader/network.cpp limits destinations to PokeMMO's servers. -->
+  <!-- removableStorage and broadFileSystemAccess: to read and write PokeMMO-Client on a USB drive (loader/storage.cpp). -->
+  <Capabilities>
+    <Capability Name="internetClient"/>
+    <Capability Name="codeGeneration"/>
+    <uap:Capability Name="removableStorage"/>
+    <rescap:Capability Name="broadFileSystemAccess"/>
+    <rescap:Capability Name="runFullTrust"/>
+    <rescap:Capability Name="expandedResources"/>
+  </Capabilities>
+</Package>
