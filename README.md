@@ -23,7 +23,7 @@ In short: install the app, copy the PokeMMO folder and your ROMs to a USB drive,
 
 ### 1. Download the app
 
-1. Open the [Releases page](https://github.com/OSS-SH117/PokeMMO-Xbox/releases) and download `PokeMMO-XUWP.zip` from the latest version.
+1. Open the [Releases page](https://github.com/OSS-SH117/PokeMMO-XUWP/releases) and download `PokeMMO-XUWP.zip` from the latest version.
 2. Extract it on your computer.
 
 Only download the app from this page.

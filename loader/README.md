@@ -88,7 +88,7 @@ The client can also update itself. At launch, the journal reports a version diff
 
 ## Build the app
 
-Players do not need this: they install a [release](https://github.com/OSS-SH117/PokeMMO-Xbox/releases).
+Players do not need this: they install a [release](https://github.com/OSS-SH117/PokeMMO-XUWP/releases).
 
 **With GitHub Actions:** the **Build** workflow runs each time code is pushed, or manually from the **Actions** tab. Its result is the `PokeMMO-XUWP`
 artifact, kept for 14 days.
