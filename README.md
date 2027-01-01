@@ -5,9 +5,9 @@ Play PokeMMO on your Xbox Series console. This app runs the official Windows cli
 **What works:** signing in, chat, playing at 60 FPS in full screen for more than an hour, sound, the controller, running from a USB drive, and pausing
 and resuming. The controller can also act as a mouse and a keyboard.
 
-> **Before you start:** this is an unofficial project, not affiliated with or endorsed by PokeMMO. It should work, but **your account could be banned**.
-> Use an account you are ready to lose, and stop at the first warning or temporary ban. You use it at your own risk: see [Account risk](#account-risk).
-> The client and ROMs are not included.
+> **Before you start:** it should work, and several days of play, including after a game update, did not lead to a ban. However, Xbox is not a platform
+> PokeMMO officially supports, and this project is not affiliated with or approved by PokeMMO: **there is still a risk of a ban**. Play with an account
+> you are ready to lose, and read [Account risk](#account-risk). The client and ROMs are not included.
 
 ## Installation
 
@@ -127,14 +127,17 @@ If the app does not find the folder on a USB drive, it uses its own storage on t
 
 ## Account risk
 
-Signing in and playing worked in our tests, without a ban. However, this loader has only been tested by one person, and PokeMMO has not approved it.
+**So far, so good:** one person has played for several days, including after a game update, without a warning or a ban.
 
-According to [PokeMMO's support page on client tampering](https://support.pokemmo.com/knowledgebase/article/tampering-ban):
+**But the risk is real, and you should accept it before signing in.** Xbox is not a platform PokeMMO officially supports, and PokeMMO has not approved
+this loader. According to its [penalty policy](https://support.pokemmo.com/knowledgebase/article/penalty-policy) and its
+[page on client tampering](https://support.pokemmo.com/knowledgebase/article/tampering-ban):
 
-- for less severe cases, temporary bans are used as a warning, and they get longer each time until the cause is removed;
-- an account can also be closed permanently, in particular for repeated offenses or for bypassing their checks.
+- running the game in a virtualized environment, or tampering with the client, counts as cheating;
+- a ban can be temporary or permanent, and can affect all your accounts in serious cases;
+- it can come weeks later: a few days without a problem do not prove that an account is safe.
 
-**At the first warning or temporary ban, stop using this loader and uninstall it.** If you continue, you risk losing your account for good.
+**If you get a warning or a ban, stop using this loader and uninstall it.** There may be no warning first.
 
 Why there is a risk: the loader does not modify `PokeMMO.exe` on disk, but it changes some of its links to Windows in memory. It also completes Windows
 function tables read by `mmo64.dll`, a PokeMMO library that checks the system. The [technical guide](loader/README.md#what-the-loader-changes) gives the

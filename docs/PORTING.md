@@ -166,4 +166,5 @@ If the game does not start, the report shows `NOT STARTED` and the reason. A con
 pausing and resuming, and new sessions on later days.
 
 **Account risk:** PokeMMO's rules forbid virtual machines and modified clients. Xbox itself runs on Microsoft's virtualization technology, and the
-loader adapts the client in memory. Playing this way could lead to a ban. The loader does not hide the console from the game's checks.
+loader adapts the client in memory. Several days of play did not lead to a ban, but one is still possible.
+The loader does not hide the console from the game's checks.

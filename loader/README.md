@@ -3,8 +3,8 @@
 UWP app that starts the official client with a real window, OpenGL and a **network limited to PokeMMO's servers**.
 The gamepad also works as a mouse and keyboard. Unofficial project; the client is not included.
 
-> **Status:** version 0.9.0 works on Xbox Series, including from a USB drive. Tested: signing in, chat, more than an hour of play, 60 FPS full screen,
-> sound, ROMs, menus, keyboard, pausing and resuming, and new sessions on later days.
+> **Status:** version 0.9.1 works on Xbox Series, including from a USB drive. Tested: signing in, chat, several days of play, 60 FPS full screen,
+> sound, ROMs, menus, keyboard, pausing and resuming, and updating the game from the tools menu.
 
 The app's technical identity is `PokeMMO-XUWP`: do not change it after installing, or the console would treat it as another app, without the installed
 client and settings.
@@ -106,7 +106,7 @@ Everything else is refused and recorded in the journal.
 
 **Risk:** PokeMMO's rules forbid virtual machines, including Hyper-V, and modifying the client. The Xbox system is based on Hyper-V, and the loader
 adapts the client in memory. Signing in can therefore lead to a ban, possibly of all the accounts of the same person. The loader hides none of this
-from the game. At the first warning, stop.
+from the game. Several days of play did not lead to a ban, but one can come later: see [Account risk](../README.md#account-risk).
 
 The loader itself only contacts `pokemmo.com` and `dl.pokemmo.com`, to [download the client](#tools-menu).
 
