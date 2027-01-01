@@ -5,7 +5,7 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap mp rescap">
-  <Identity Name="PokeMMO-XUWP" Publisher="CN=PokeMMO-XUWP" Version="0.9.0.0" ProcessorArchitecture="x64"/>
+  <Identity Name="PokeMMO-XUWP" Publisher="CN=PokeMMO-XUWP" Version="0.9.1.0" ProcessorArchitecture="x64"/>
   <mp:PhoneIdentity PhoneProductId="b14c6499-40b5-4bfb-97b7-f72c726903d0" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
   <Properties>
     <DisplayName>PokeMMO-XUWP</DisplayName>

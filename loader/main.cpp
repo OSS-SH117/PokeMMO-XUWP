@@ -12,10 +12,12 @@
 #include "../src/journal.h"
 #include "../src/platform.h"
 #include "hooks.h"
+#include "menu.h"
 #include "setup.h"
 #include "relay.h"
 #include "sdl.h"
 #include "session.h"
+#include "storage.h"
 
 #include <winrt/Windows.ApplicationModel.h>
 #include <winrt/Windows.ApplicationModel.Core.h>
@@ -274,6 +276,11 @@ Conclusion noThrow(F f) {
     }
 }
 
+std::string loaderVersion() {
+    const auto version = winrt::Windows::ApplicationModel::Package::Current().Id().Version();
+    return format("%u.%u.%u", version.Major, version.Minor, version.Build);
+}
+
 void openRun() {
     int run = 0, before = 0;
     if (sscanf_s(readText(localFolder() + L"\\state.txt").c_str(), "c1 %d %d", &run, &before) != 2 || run < 0) run = before = 0;
@@ -292,9 +299,8 @@ void openRun() {
     }
     currentRun = ++run;
     changeState(ACTIVE, 0);
-    const auto version = winrt::Windows::ApplicationModel::Package::Current().Id().Version();
     const std::string family = winrt::to_string(winrt::Windows::System::Profile::AnalyticsInfo::VersionInfo().DeviceFamily());
-    journal::line(format("=== Loader %u.%u.%u, run %d, on %s ===", version.Major, version.Minor, version.Build, run, family.c_str()));
+    journal::line(format("=== Loader %s, run %d, on %s ===", loaderVersion().c_str(), run, family.c_str()));
 }
 
 [[noreturn]] void conclude(int run, const Conclusion& c) {
@@ -328,6 +334,11 @@ int mainFunction(int, char**) {
         changeState(visible ? 0 : PAUSED, visible ? PAUSED : 0);
         journal::line(visible ? "    app visible" : "    app hidden");
     });
+    const bool nothingToLaunch = !storage::holdsClient(session::clientFolder()) && !setup::archiveAvailable();
+    if (nothingToLaunch || menu::requested()) {
+        journal::step("tools menu");
+        conclude(currentRun, noThrow([] { return Conclusion{"TOOLS", menu::run(loaderVersion())}; }));
+    }
     output.openFile();
     logDateBefore = fileDate(gameLogPath());
 

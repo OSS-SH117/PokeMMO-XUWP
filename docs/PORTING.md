@@ -150,7 +150,9 @@ There is no debugger here, only files copied from the console. These habits help
 
 ## When the game updates
 
-The client can update itself. The log then shows `DIFFERENT VERSION`. Before logging in, check that:
+The client cannot replace itself on Xbox, because an app cannot start another program from a folder. Our loader downloads and
+installs the new version from the official website instead: see the [technical guide](../loader/README.md#tools-menu).
+The log then shows `DIFFERENT VERSION`. Before logging in, check that:
 
 1. the game still reaches the login page;
 2. the log has no `missing import` line, which means a missing Windows function;

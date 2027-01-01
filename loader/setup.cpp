@@ -68,6 +68,8 @@ bool install(const std::wstring& archive, std::string& cause) {
 
 namespace setup {
 
+bool archiveAvailable() { return fileExists(localFolder() + ARCHIVE); }
+
 bool verifyClient(std::string& cause) {
     const std::wstring archive = localFolder() + ARCHIVE;
     if (!storage::holdsClient(session::clientFolder()) && fileExists(archive)) {

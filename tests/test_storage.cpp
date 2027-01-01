@@ -40,6 +40,9 @@ int main() {
     check(notes.size() == 4, "the search stops there");
     check(!fs::exists(good / ".pokemmo-xuwp-write-test"), "the trial file is removed");
     check(storage::usbFolders().front() == L"E:\\PokeMMO-Client", "E: is tried first");
+    check(storage::firstWritable({missing.wstring(), readOnly.wstring(), partial.wstring(), good.wstring()}) == partial.wstring(),
+          "an incomplete client can be updated, a read-only one cannot");
+    check(storage::firstWritable({missing.wstring()}).empty(), "no folder to update");
     fs::remove_all(base);
     std::printf(failures ? "STORAGE: FAILED\n" : "STORAGE: SUCCESS\n");
     return failures ? 1 : 0;

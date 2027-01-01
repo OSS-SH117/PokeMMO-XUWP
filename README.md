@@ -11,13 +11,12 @@ and resuming. The controller can also act as a mouse and a keyboard.
 
 ## Installation
 
-In short: install the app, copy the PokeMMO folder and your ROMs to a USB drive, plug it in and play.
+In short: install the app, put your ROMs on a USB drive, and let the app download PokeMMO from its official website.
 
 ### What you need
 
 - An Xbox Series console with **Developer Mode** enabled: see [Microsoft's guide](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
 - A computer on the same network, to open the console's **Device Portal** in a browser. Its address is shown in Dev Home.
-- The official **Windows ZIP** of PokeMMO, downloaded from the PokeMMO website.
 - Your own ROMs. Black or White is required.
 - A USB drive, NTFS if possible, that is **not** set up for Xbox games. You can also [do without it](#installing-without-a-usb-drive).
 
@@ -36,30 +35,24 @@ Only download the app from this page.
 
 ### 3. Prepare the USB drive
 
-1. Extract the official PokeMMO ZIP on your computer, into a folder named exactly `PokeMMO-Client`.
-2. Put your `.nds` and `.gba` files in its `roms` folder. Their names do not matter.
-3. Copy `PokeMMO-Client` to the root of the USB drive. You should get this:
+1. At the root of the USB drive, create a folder named exactly `PokeMMO-Client`, and a `roms` folder inside it.
+2. Put your `.nds` and `.gba` files in `roms`. Their names do not matter.
 
 ```text
 E:\
 └── PokeMMO-Client\
-    ├── PokeMMO.exe
-    ├── data\
-    │   ├── resources.zip      (do not extract it)
-    │   └── ...
-    ├── roms\
-    │   ├── your-black-or-white-rom.nds
-    │   └── your-other-roms.gba
-    ├── config\
-    └── ...                    (keep all the other files from the ZIP)
+    └── roms\
+        ├── your-black-or-white-rom.nds
+        └── your-other-roms.gba
 ```
 
-`PokeMMO.exe` must be directly inside `PokeMMO-Client`, not in a second folder. The ZIP alone is not read from the drive.
+### 4. Install PokeMMO and play
 
-### 4. Play
+1. Plug the drive into the console, then launch the app. The first time, a **Tools** menu opens by itself.
+2. Choose **Install or update the client**, then **Download and install**. The app downloads the official client, about 320 MB, from PokeMMO's website.
+3. Choose **Close the app**, then launch it again: the game opens.
 
-Plug the drive into the console, then launch the app. The game runs from the drive and saves its settings there.
-**Keep the drive plugged in while you play.**
+The game runs from the drive and saves its settings there. **Keep the drive plugged in while you play.**
 
 ## Controls
 
@@ -82,34 +75,55 @@ In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-X
 
 | Problem | What to check |
 |---|---|
-| The app closes right away | Read `report.txt`. Without a USB drive, the first launch always does this |
+| The app closes right away | Read `report.txt` |
+| The **Tools** menu opens instead of the game | There is no complete client: choose **Install or update the client**. If you have a USB drive, check the name of its folder |
 | "less than 4.5 GB" | Set the app type to **Game** in Dev Home |
 | "client missing or incomplete" | The name of the folder or ZIP, and that it is the Windows version. `journal.txt` gives a reason for each "USB drive" line |
 | The USB drive is "not available" or "read-only" | Plug it in before launching the app. On a Windows PC, open the properties of `PokeMMO-Client`, then **Security**, and give full control to **ALL APPLICATION PACKAGES** |
 | On a Mac, ROMs are reported as invalid | Hidden `._` files may be next to them on the drive. Remove them with `dot_clean -m "/Volumes/YOUR_DRIVE/PokeMMO-Client"` |
-| The console refuses an update | Follow the steps in [Updating](#updating) |
+| The console refuses an update | Follow the steps in [Updating the app](#updating-the-app) |
+| The game closes when you accept its update | See [Updating the game](#updating-the-game) |
+| The tools menu does not open | Hold Menu as soon as the app launches, before the game appears. The gamepad must already be on |
 | The game shows a warning about your account or client, or you are banned | Stop using the loader and uninstall it: see [Account risk](#account-risk) |
 
 `journal.txt` has more details. It includes messages from the game: read it before sharing it.
 
-## Updating
+## Updating the game
+
+When PokeMMO offers an update, the game cannot install it by itself on Xbox: it closes instead. Use the app's **Tools** menu:
+
+1. Launch the app, then **hold the Menu button (Start)** right away until the menu opens.
+2. Choose **Install or update the client**. It shows your version and the latest one.
+3. Choose **Download and install**. Your settings, ROMs, mods and themes are kept.
+4. Choose **Close the app**, then launch it again without holding Menu.
+
+The client comes directly from PokeMMO's website. The installed one is only replaced once the download is complete and checked.
+
+The menu updates the client the game uses, on the USB drive or in the console's storage. **Work on** lets you choose the other one.
+
+To start over, set **Keep settings** or **Keep ROMs** to **NO** before installing. The old files are not deleted: they go to `PokeMMO-Client-backup`
+(`client-backup` in `LocalState`).
+
+The app may not support a new version of the game yet. Check that the login page opens **before you sign in**. If it does not, open the menu again and
+choose **Restore the previous client**. The replaced version stays on the drive in `PokeMMO-Client-previous`.
+
+## Updating the app
 
 Download the new release and install it the same way, over the old version. The client, ROMs and settings are kept.
 
 If the console refuses the update, its certificate has changed: uninstall the app, then install the new version. What is on the USB drive is not affected.
 
 **Without a USB drive,** uninstalling deletes the client, ROMs and settings. First copy `client\roms` and `client\config` from `LocalState` to your
-computer. After installing, add the client again, then copy the two folders back into `LocalState\client`.
+computer. After installing, install the client again from the menu, then copy the two folders back into `LocalState\client`.
 
 ## Installing without a USB drive
 
 If the app does not find the folder on a USB drive, it uses its own storage on the console:
 
-1. Launch the app once. It closes right away and creates its folder.
-2. In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-XUWP`.
-3. Copy the official ZIP there and name it exactly `PokeMMO-Client.zip`. **Do not extract it.**
-4. Launch the app again. The screen stays empty while the client is installed, then the game opens.
-5. Close the app and copy your ROMs into `LocalState\client\roms`. Once the game works, you can delete `PokeMMO-Client.zip`.
+1. Launch the app. The **Tools** menu opens: choose **Install or update the client**, then **Download and install**.
+2. Choose **Close the app**.
+3. In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-XUWP` and copy your ROMs into `client\roms`.
+4. Launch the app again: the game opens.
 
 ## Account risk
 

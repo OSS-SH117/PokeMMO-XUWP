@@ -27,6 +27,7 @@ To install and play, see the [main guide](../README.md#installation).
 | `EXCEPTION` | Unhandled error, detailed in the journal |
 | `CRASH` | Sudden stop, noticed at the next launch |
 | `NOT STARTED` | The game did not start: missing files, memory, SDL, Mesa or hook |
+| `TOOLS` | The tools menu was opened; the report says what was done |
 | `LOADER ERROR` | The loader itself failed; the report gives the error |
 
 The controls are listed in the [main guide](../README.md#controls). L3 and R3 are never passed to the game, and the text you type is never written to
@@ -35,12 +36,39 @@ the loader's journal.
 ## Where the client is
 
 At launch, the loader ([storage.cpp](storage.cpp)) looks for a `PokeMMO-Client` folder at the root of `E:`, `F:`, then `G:`. It uses the first one that
-contains the client and accepts new files. The game then runs directly from it: nothing is copied, and settings, logs and updates stay on the drive.
+contains the client and accepts new files. The game then runs directly from it: nothing is copied, and settings and logs stay on the drive.
 Otherwise, or if the console refuses to load `PokeMMO.exe` from the drive, the loader uses `LocalState\client`.
 
 This needs the `removableStorage` and `broadFileSystemAccess` capabilities. The loader opens nothing else on the drive. Its own files, such as
 `report.txt` and `journal.txt`, stay in `LocalState`. The idea comes from [openmohaa-UWP](https://github.com/caorthann-celt/openmohaa-UWP); no code was
 copied.
+
+## Tools menu
+
+Holding Menu while the app launches opens a menu ([menu.cpp](menu.cpp)) before the client is loaded. It also opens when there is
+no client. The app closes after it, so that a normal launch opens no other window than the game's. At launch, the loader waits for the console to announce a gamepad, 1.5 seconds at most, to read this button.
+
+To add a tool, write its function in `menu.cpp` and add a line to the list in `menu::run()`.
+
+**Downloading the client** ([download.cpp](download.cpp)) happens only when the player asks for it:
+
+- The loader asks for `https://pokemmo.com/download_file/1/`, the link of the website's "Portable ZIP" page. The answer gives the address of the current
+  ZIP and its revision.
+- It then downloads this ZIP from `dl.pokemmo.com`, over HTTPS, and refuses any other server. After a network failure, it continues where it stopped.
+- It presents itself as `PokeMMO-XUWP`. Nothing about the player or the console is added to the request.
+- The ZIP stays in memory, and is neither modified nor shared. Its programs for Linux and macOS are not installed.
+
+Without a network, `PokeMMO-Client.zip` can still be put in `LocalState` by hand: it is installed at launch if there is no client.
+
+**Installing it** ([update.cpp](update.cpp)) takes three steps:
+
+1. The ZIP is extracted to `PokeMMO-Client-update`, next to the client, and each file is checked. Until the end of this step, the client is not touched.
+2. The old files move to `PokeMMO-Client-previous` and the new ones take their place. If a move fails, everything is put back.
+   `PokeMMO.exe` leaves first and arrives last: after a power cut, an incomplete client is not launched, and the menu can repair it.
+3. `config`, `roms` and `log` are never replaced. If the player asks for it, `config` and `roms` move to `PokeMMO-Client-backup`, which the loader never
+   deletes.
+
+In `LocalState`, these folders are named `client-update`, `client-previous` and `client-backup`.
 
 ## What the loader changes
 
@@ -77,10 +105,12 @@ Everything else is refused and recorded in the journal.
 adapts the client in memory. Signing in can therefore lead to a ban, possibly of all the accounts of the same person. The loader hides none of this
 from the game. At the first warning, stop.
 
+The loader itself only contacts `pokemmo.com` and `dl.pokemmo.com`, to [download the client](#tools-menu).
+
 This filter watches the network functions of `PokeMMO.exe`. The client's other DLLs mention no network library, but a call deliberately hidden in one
 of them, `mmo64.dll` for example, would not be seen.
 
-The client can also update itself. At launch, the journal reports a version different from the one studied.
+The client cannot update itself: that needs a new process, which is refused. At launch, the journal reports a version different from the one studied.
 
 ## Privacy
 

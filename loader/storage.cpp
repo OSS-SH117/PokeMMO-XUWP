@@ -38,6 +38,15 @@ std::wstring firstUsable(const std::vector<std::wstring>& folders, std::vector<s
     return {};
 }
 
+std::wstring firstWritable(const std::vector<std::wstring>& folders) {
+    for (const auto& folder : folders) {
+        WIN32_FILE_ATTRIBUTE_DATA a{};
+        DWORD error = 0;
+        if (GetFileAttributesExW(folder.c_str(), GetFileExInfoStandard, &a) && acceptsFiles(folder, error)) return folder;
+    }
+    return {};
+}
+
 std::vector<std::wstring> usbFolders() {
     std::vector<std::wstring> folders;
     for (const wchar_t* drive : {L"E:", L"F:", L"G:"}) folders.push_back(std::wstring(drive) + L"\\PokeMMO-Client");

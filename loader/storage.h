@@ -12,6 +12,9 @@ bool holdsClient(const std::wstring& folder);
 // `notes` says why each folder was kept or refused.
 std::wstring firstUsable(const std::vector<std::wstring>& folders, std::vector<std::string>& notes);
 
+// First existing folder that accepts new files, even if the client in it is incomplete; empty if there is none.
+std::wstring firstWritable(const std::vector<std::wstring>& folders);
+
 // PokeMMO-Client at the root of a USB drive. The console normally calls the first one E:.
 std::vector<std::wstring> usbFolders();
 

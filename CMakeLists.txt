@@ -25,7 +25,8 @@ configure_file(loader/Package.appxmanifest.in "${MANIFEST}" @ONLY)
 
 add_executable(PokeMMO-XUWP WIN32
   loader/main.cpp loader/session.cpp loader/hooks.cpp loader/network.cpp loader/sdl.cpp loader/input.cpp loader/setup.cpp loader/zip.cpp loader/relay.cpp loader/storage.cpp
-  loader/session.h loader/hooks.h loader/network.h loader/sdl.h loader/input.h loader/setup.h loader/zip.h loader/relay.h loader/storage.h
+  loader/update.cpp loader/download.cpp loader/menu.cpp
+  loader/session.h loader/hooks.h loader/network.h loader/sdl.h loader/input.h loader/setup.h loader/zip.h loader/relay.h loader/storage.h loader/update.h loader/download.h loader/menu.h
   src/platform.cpp src/journal.cpp src/pe.cpp src/image_loader.cpp src/diagnostic.cpp
   src/platform.h src/journal.h src/pe.h src/image_loader.h src/diagnostic.h
   "${MANIFEST}" ${LOGOS} ${DLLS})

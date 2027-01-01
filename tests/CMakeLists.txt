@@ -16,3 +16,9 @@ add_executable(test_storage test_storage.cpp ../loader/storage.cpp ../src/platfo
 target_compile_features(test_storage PRIVATE cxx_std_20)
 target_compile_options(test_storage PRIVATE /W4 /permissive- /utf-8 /EHsc /bigobj)
 target_link_libraries(test_storage PRIVATE WindowsApp)
+
+# Updating the client from the official ZIP.
+add_executable(test_update test_update.cpp ../loader/update.cpp ../loader/zip.cpp ../src/platform.cpp)
+target_compile_features(test_update PRIVATE cxx_std_20)
+target_compile_options(test_update PRIVATE /W4 /permissive- /utf-8 /EHsc /bigobj)
+target_link_libraries(test_update PRIVATE WindowsApp)

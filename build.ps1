@@ -18,6 +18,7 @@ Invoke-Checked cmake @("-S", (Join-Path $root "tests"), "-B", $testBuild, "-G", 
 Invoke-Checked cmake @("--build", $testBuild, "--config", "Release")
 Invoke-Checked (Join-Path $testBuild "Release\test_relay.exe") @()   # a faulty relay stops the build
 Invoke-Checked (Join-Path $testBuild "Release\test_storage.exe") @()
+Invoke-Checked (Join-Path $testBuild "Release\test_update.exe") @()
 
 # The loader's ZIP reader: compressible, random, empty and barely compressible files, at three compression levels.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
