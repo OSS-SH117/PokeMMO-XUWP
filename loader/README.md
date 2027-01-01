@@ -104,9 +104,9 @@ The manifest declares `internetClient`, outbound access only. The loader then ac
 
 Everything else is refused and recorded in the journal.
 
-**Risk:** PokeMMO's rules forbid virtual machines, including Hyper-V, and modifying the client. The Xbox system is based on Hyper-V, and the loader
-adapts the client in memory. Signing in can therefore lead to a ban, possibly of all the accounts of the same person. The loader hides none of this
-from the game. Several days of play did not lead to a ban, but one can come later: see [Account risk](../README.md#account-risk).
+**Risk:** PokeMMO's rules forbid modifying the client without permission, and the loader adapts it in memory. They also forbid virtual machines; PokeMMO
+has not said whether it treats an Xbox as one. The loader hides nothing from the game's checks. Several days of play did not lead to a ban, but one is
+still possible: see [Account risk](../README.md#account-risk).
 
 The loader itself only contacts `pokemmo.com` and `dl.pokemmo.com`, to [download the client](#tools-menu).
 

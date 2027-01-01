@@ -129,19 +129,15 @@ If the app does not find the folder on a USB drive, it uses its own storage on t
 
 **So far, so good:** one person has played for several days, including after a game update, without a warning or a ban.
 
-**But the risk is real, and you should accept it before signing in.** Xbox is not a platform PokeMMO officially supports, and PokeMMO has not approved
-this loader. According to its [penalty policy](https://support.pokemmo.com/knowledgebase/article/penalty-policy) and its
-[page on client tampering](https://support.pokemmo.com/knowledgebase/article/tampering-ban):
+**There is still a risk.** Xbox is not a platform PokeMMO officially supports, and PokeMMO has not approved this loader. The loader does not modify
+`PokeMMO.exe` on disk, but it adapts the client in memory so that it can run on Xbox (see the
+[technical guide](loader/README.md#what-the-loader-changes)). PokeMMO's [code of conduct](https://pokemmo.com/en/code_of_conduct/) forbids modifying
+the client without permission, so it could treat this as tampering.
 
-- running the game in a virtualized environment, or tampering with the client, counts as cheating;
-- a ban can be temporary or permanent, and can affect all your accounts in serious cases;
-- it can come weeks later: a few days without a problem do not prove that an account is safe.
+In that case, you could lose your account, temporarily or permanently, and possibly your other accounts too. According to PokeMMO's
+[penalty policy](https://support.pokemmo.com/knowledgebase/article/penalty-policy), a ban can also come weeks later.
 
-**If you get a warning or a ban, stop using this loader and uninstall it.** There may be no warning first.
-
-Why there is a risk: the loader does not modify `PokeMMO.exe` on disk, but it changes some of its links to Windows in memory. It also completes Windows
-function tables read by `mmo64.dll`, a PokeMMO library that checks the system. The [technical guide](loader/README.md#what-the-loader-changes) gives the
-details.
+**If you get a warning or a ban, stop using this loader and uninstall it.**
 
 The client and ROMs are not included. Do not use an account you are not ready to lose. You use this software at your own risk; the author is not
 responsible for bans or any other loss.

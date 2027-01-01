@@ -165,6 +165,5 @@ If the game does not start, the report shows `NOT STARTED` and the reason. A con
 **Tested on Xbox Series with version 0.9.0:** login, chat, gameplay at 60 FPS, sound, controller, running from a USB drive, more than an hour of play,
 pausing and resuming, and new sessions on later days.
 
-**Account risk:** PokeMMO's rules forbid virtual machines and modified clients. Xbox itself runs on Microsoft's virtualization technology, and the
-loader adapts the client in memory. Several days of play did not lead to a ban, but one is still possible.
-The loader does not hide the console from the game's checks.
+**Account risk:** PokeMMO's rules forbid modifying the client without permission, and the loader adapts it in memory. Several days of play did not lead
+to a ban, but one is still possible. The loader hides nothing from the game's checks.
