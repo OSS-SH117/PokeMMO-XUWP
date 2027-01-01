@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokeMMO-XUWP: PokeMMO on Xbox Series X/S</title>
+<meta name="description" content="An unofficial app that runs the official PokeMMO Windows client on Xbox Series X/S in Developer Mode.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1411">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PokeMMO on Xbox Series X/S">
+<meta property="og:description" content="An unofficial app that runs the official PokeMMO Windows client in Developer Mode.">
+<meta property="og:url" content="https://oss-sh117.github.io/PokeMMO-XUWP/">
+<meta property="og:image" content="https://oss-sh117.github.io/PokeMMO-XUWP/images/login-page.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.png">
+<style>
+/* Colors and layout come from the app's own Tools menu. */
+:root {
+  --ground: #0e1411; --panel: #161e1a; --line: #2b3831;
+  --text: #f3f7f4; --soft: #b9c4bd; --lime: #9bf00b; --green: #107c10;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main, footer { width: min(100% - 2.5rem, 60rem); margin-inline: auto; }
+main { padding-top: clamp(2rem, 6vw, 4rem); }
+h1, h2 { font-family: var(--mono); line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0; padding-bottom: 1rem; border-bottom: 3px solid var(--lime); color: var(--lime); font-size: clamp(1.6rem, 5.4vw, 2.75rem); letter-spacing: -.02em; }
+h2 { margin: 0 0 1rem; font-size: 1.3rem; }
+p { margin: 0 0 1rem; max-width: 65ch; }
+a { color: var(--lime); text-underline-offset: .2em; }
+.lead { margin: 1.5rem 0; font-size: 1.2rem; }
+section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+img { display: block; max-width: 100%; height: auto; }
+.shot { width: 100%; border: 1px solid var(--line); }
+
+/* The links behave like the rows of the menu: the selected one is green. */
+.menu { list-style: none; margin: 0 0 2rem; padding: 0; font-family: var(--mono); font-weight: 700; }
+.menu a { display: block; padding: .75rem 1rem; color: var(--text); text-decoration: none; }
+.menu li:first-child a { background: var(--green); }
+.menu:has(a:hover, a:focus-visible) a { background: none; }
+.menu a:hover, .menu a:focus-visible, .menu:has(a:hover, a:focus-visible) a:is(:hover, :focus-visible) { background: var(--green); }
+a:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+.works { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem 2rem; }
+.works dt { font-weight: 700; }
+.works dd { margin: .15rem 0 0; color: var(--soft); }
+.install { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+.install ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.install li { margin-bottom: .6rem; }
+.install li::marker { color: var(--lime); font-family: var(--mono); font-weight: 700; }
+.notice { padding: 1.5rem; background: var(--panel); border: 1px solid var(--line); }
+.notice p:last-child { margin-bottom: 0; }
+footer { margin-top: 4rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
+@media (max-width: 46rem) { .install { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>PokeMMO on Xbox Series X/S</h1>
+  <p class="lead">PokeMMO-XUWP is an unofficial app that runs the official PokeMMO Windows client on your console, in Developer Mode.</p>
+  <ul class="menu">
+    <li><a href="https://github.com/OSS-SH117/PokeMMO-XUWP/releases/latest">Download the app</a></li>
+    <li><a href="https://github.com/OSS-SH117/PokeMMO-XUWP#installation">Read the installation guide</a></li>
+    <li><a href="https://github.com/OSS-SH117/PokeMMO-XUWP">View the project on GitHub</a></li>
+  </ul>
+  <img class="shot" src="images/login-page.png" width="1920" height="1080" alt="PokeMMO's login page, in French, running on an Xbox Series console">
+
+  <section>
+    <h2>What works</h2>
+    <dl class="works">
+      <div><dt>Smooth play</dt><dd>Over 60 FPS in full screen in our tests, with sound and chat.</dd></div>
+      <div><dt>Controller</dt><dd>It also acts as a mouse and a keyboard when you need one.</dd></div>
+      <div><dt>Built-in updates</dt><dd>The app downloads the client from PokeMMO's website and installs it.</dd></div>
+      <div><dt>USB drive</dt><dd>Keep the game, your ROMs and your settings on a drive, or on the console.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>How to install it</h2>
+    <div class="install">
+      <div>
+        <ol>
+          <li>Enable Developer Mode on your console.</li>
+          <li>Install the app from a computer, then set its type to <strong>Game</strong>.</li>
+          <li>Put your own ROMs on a USB drive. Black or White is required.</li>
+          <li>Launch the app and choose <strong>Install or update the client</strong>.</li>
+        </ol>
+        <p>The <a href="https://github.com/OSS-SH117/PokeMMO-XUWP#installation">installation guide</a> explains each step. The client and ROMs are not included.</p>
+      </div>
+      <img class="shot" src="images/tools-menu.png" width="1920" height="1080" loading="lazy" alt="The app's Tools menu, with the options to install, update or restore the client">
+    </div>
+  </section>
+
+  <section class="notice">
+    <h2>Before you sign in</h2>
+    <p>PokeMMO does not officially support Xbox and has not approved this project. Several days of play did not lead to a ban, but one remains possible.</p>
+    <p>Play with an account you are ready to lose, and read <a href="https://github.com/OSS-SH117/PokeMMO-XUWP#account-risk">Account risk</a> first.</p>
+  </section>
+
+  <section>
+    <h2>Feedback</h2>
+    <p>Found a bug, or tried it on your console? <a href="https://github.com/OSS-SH117/PokeMMO-XUWP/issues">Open an issue on GitHub</a>.</p>
+  </section>
+</main>
+<footer>
+  <p>Made by <a href="https://github.com/OSS-SH117">OSS-SH117</a> with Claude Code. Source code under the <a href="https://github.com/OSS-SH117/PokeMMO-XUWP/blob/main/LICENSE">MIT license</a>.</p>
+  <p>Not affiliated with PokeMMO, Microsoft, Xbox or Nintendo. Names and images belong to their owners.</p>
+</footer>
+</body>
+</html>
