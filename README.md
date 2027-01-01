@@ -16,6 +16,7 @@ In short: install the app, put your ROMs on a USB drive, and let the app downloa
 ### What you need
 
 - An Xbox Series console with **Developer Mode** enabled: see [Microsoft's guide](https://learn.microsoft.com/windows/uwp/xbox-apps/devkit-activation).
+  Xbox games you own do not run in this mode. To play them, switch the console back to **Retail Mode** in Dev Home; it restarts.
 - A computer on the same network, to open the console's **Device Portal** in a browser. Its address is shown in Dev Home.
 - Your own ROMs. Black or White is required.
 - A USB drive, NTFS if possible, that is **not** set up for Xbox games. You can also [do without it](#installing-without-a-usb-drive).
@@ -127,15 +128,16 @@ If the app does not find the folder on a USB drive, it uses its own storage on t
 
 ## Account risk
 
+**Your password:** you sign in on the game's own login page. The loader does not ask for your password or save it, and it
+[limits the game's connections](loader/README.md#network) to PokeMMO's servers. The code is public, so anyone can check it.
+
 **So far, so good:** one person has played for several days, including after a game update, without a warning or a ban.
 
-**There is still a risk.** Xbox is not a platform PokeMMO officially supports, and PokeMMO has not approved this loader. The loader does not modify
-`PokeMMO.exe` on disk, but it adapts the client in memory so that it can run on Xbox (see the
-[technical guide](loader/README.md#what-the-loader-changes)). PokeMMO's [code of conduct](https://pokemmo.com/en/code_of_conduct/) forbids modifying
-the client without permission, so it could treat this as tampering.
-
-In that case, you could lose your account, temporarily or permanently, and possibly your other accounts too. According to PokeMMO's
-[penalty policy](https://support.pokemmo.com/knowledgebase/article/penalty-policy), a ban can also come weeks later.
+**Good to know:** PokeMMO does not officially support Xbox and has not approved this loader. None of the client's files are modified, and neither is its
+code. The loader gives it an environment to run in on Xbox, by redirecting some of its calls to Windows in memory
+([details](loader/README.md#what-the-loader-changes)). PokeMMO could still see this as tampering under its
+[code of conduct](https://pokemmo.com/en/code_of_conduct/), so a ban remains possible, even after a while. It could be temporary or permanent, and could
+extend to your other accounts.
 
 **If you get a warning or a ban, stop using this loader and uninstall it.**
 

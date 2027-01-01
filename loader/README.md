@@ -104,9 +104,9 @@ The manifest declares `internetClient`, outbound access only. The loader then ac
 
 Everything else is refused and recorded in the journal.
 
-**Risk:** PokeMMO's rules forbid modifying the client without permission, and the loader adapts it in memory. They also forbid virtual machines; PokeMMO
-has not said whether it treats an Xbox as one. The loader hides nothing from the game's checks. Several days of play did not lead to a ban, but one is
-still possible: see [Account risk](../README.md#account-risk).
+**Risk:** the client's files and code are not modified, but some of its calls to Windows are redirected in memory, which PokeMMO could see as tampering.
+Its rules also forbid virtual machines; PokeMMO has not said whether it treats an Xbox as one. The loader hides nothing from the game's checks. Several
+days of play did not lead to a ban, but one is still possible: see [Account risk](../README.md#account-risk).
 
 The loader itself only contacts `pokemmo.com` and `dl.pokemmo.com`, to [download the client](#tools-menu).
 
