@@ -2,6 +2,8 @@
 
 Play PokeMMO on your Xbox Series console. This app runs the official Windows client in Developer Mode, without modifying the `PokeMMO.exe` file.
 
+![PokeMMO's login page on an Xbox Series console](docs/images/login-page.png)
+
 **What works:** signing in, chat, playing at 60 FPS in full screen for more than an hour, sound, the controller, running from a USB drive, and pausing
 and resuming. The controller can also act as a mouse and a keyboard.
 
@@ -50,6 +52,9 @@ E:\
 ### 4. Install PokeMMO and play
 
 1. Plug the drive into the console, then launch the app. The first time, a **Tools** menu opens by itself.
+
+   <img src="docs/images/tools-menu.png" width="600" alt="The Tools menu, with the options to install, update or restore the client">
+
 2. Choose **Install or update the client**, then **Download and install**. The app downloads the official client, about 320 MB, from PokeMMO's website.
 3. Choose **Close the app**, then launch it again: the game opens.
 
