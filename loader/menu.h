@@ -6,7 +6,8 @@
 
 namespace menu {
 
-// True if Menu is held. Waits for the console to announce a gamepad, 1.5 seconds at most. Call on the window's thread.
+// True if Menu is held or pressed. Listens for 1.5 seconds once the app is in the foreground, 4 seconds at most in all.
+// Call on the window's thread.
 bool requested();
 // Shows the menu until the player closes it, and returns what was done, for the report. Call on the window's thread.
 std::string run(const std::string& version);

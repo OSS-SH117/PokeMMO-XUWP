@@ -83,7 +83,7 @@ In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-X
 | On a Mac, ROMs are reported as invalid | Hidden `._` files may be next to them on the drive. Remove them with `dot_clean -m "/Volumes/YOUR_DRIVE/PokeMMO-Client"` |
 | The console refuses an update | Follow the steps in [Updating the app](#updating-the-app) |
 | The game closes when you accept its update | See [Updating the game](#updating-the-game) |
-| The tools menu does not open | Hold Menu as soon as the app launches, before the game appears. The gamepad must already be on |
+| The **Tools** menu does not open | Hold Menu, or press it several times, as soon as the app launches. The gamepad must already be on |
 | The game shows a warning about your account or client, or you are banned | Stop using the loader and uninstall it: see [Account risk](#account-risk) |
 
 `journal.txt` has more details. It includes messages from the game: read it before sharing it.
@@ -92,7 +92,7 @@ In the Device Portal's file explorer, open the `LocalState` folder of `PokeMMO-X
 
 When PokeMMO offers an update, the game cannot install it by itself on Xbox: it closes instead. Use the app's **Tools** menu:
 
-1. Launch the app, then **hold the Menu button (Start)** right away until the menu opens.
+1. Launch the app, then **hold the Menu button (Start)** right away until the menu opens. If it does not open, press the button several times instead.
 2. Choose **Install or update the client**. It shows your version and the latest one.
 3. Choose **Download and install**. Your settings, ROMs, mods and themes are kept.
 4. Choose **Close the app**, then launch it again without holding Menu.

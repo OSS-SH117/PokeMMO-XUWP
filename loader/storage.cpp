@@ -38,11 +38,16 @@ std::wstring firstUsable(const std::vector<std::wstring>& folders, std::vector<s
     return {};
 }
 
-std::wstring firstWritable(const std::vector<std::wstring>& folders) {
+std::wstring firstInstallable(const std::vector<std::wstring>& folders) {
     for (const auto& folder : folders) {
         WIN32_FILE_ATTRIBUTE_DATA a{};
         DWORD error = 0;
         if (GetFileAttributesExW(folder.c_str(), GetFileExInfoStandard, &a) && acceptsFiles(folder, error)) return folder;
+    }
+    for (const auto& folder : folders) {
+        WIN32_FILE_ATTRIBUTE_DATA a{};
+        DWORD error = 0;
+        if (!GetFileAttributesExW(folder.c_str(), GetFileExInfoStandard, &a) && acceptsFiles(folder.substr(0, folder.rfind(L'\\')), error)) return folder;
     }
     return {};
 }

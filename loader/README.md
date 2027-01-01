@@ -46,7 +46,10 @@ copied.
 ## Tools menu
 
 Holding Menu while the app launches opens a menu ([menu.cpp](menu.cpp)) before the client is loaded. It also opens when there is
-no client. The app closes after it, so that a normal launch opens no other window than the game's. At launch, the loader waits for the console to announce a gamepad, 1.5 seconds at most, to read this button.
+no client. The app closes after it, so that a normal launch opens no other window than the game's.
+At launch, the loader listens to this button for 1.5 seconds once the app is in the foreground; the journal records the result.
+
+The client can be installed on a USB drive without a `PokeMMO-Client` folder: the menu creates it.
 
 To add a tool, write its function in `menu.cpp` and add a line to the list in `menu::run()`.
 

@@ -40,9 +40,11 @@ int main() {
     check(notes.size() == 4, "the search stops there");
     check(!fs::exists(good / ".pokemmo-xuwp-write-test"), "the trial file is removed");
     check(storage::usbFolders().front() == L"E:\\PokeMMO-Client", "E: is tried first");
-    check(storage::firstWritable({missing.wstring(), readOnly.wstring(), partial.wstring(), good.wstring()}) == partial.wstring(),
+    check(storage::firstInstallable({missing.wstring(), readOnly.wstring(), partial.wstring(), good.wstring()}) == partial.wstring(),
           "an incomplete client can be updated, a read-only one cannot");
-    check(storage::firstWritable({missing.wstring()}).empty(), "no folder to update");
+    check(storage::firstInstallable({(missing / "deeper").wstring(), readOnly.wstring(), missing.wstring()}) == missing.wstring(), "a drive without the folder is accepted");
+    check(!fs::exists(missing) && !fs::exists(base / ".pokemmo-xuwp-write-test"), "looking for a drive creates nothing");
+    check(storage::firstInstallable({(missing / "deeper").wstring(), readOnly.wstring()}).empty(), "no drive to install on");
     fs::remove_all(base);
     std::printf(failures ? "STORAGE: FAILED\n" : "STORAGE: SUCCESS\n");
     return failures ? 1 : 0;

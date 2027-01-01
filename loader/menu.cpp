@@ -19,6 +19,7 @@
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Gaming.Input.h>
+#include <winrt/Windows.System.h>
 #include <winrt/Windows.UI.Core.h>
 
 using namespace winrt::Windows::UI::Core;
@@ -238,11 +239,11 @@ struct Place {
 std::string placeName(const Place& place) { return place.usb ? toUtf8(place.client) : "console storage (LocalState)"; }
 
 // The places where a client can be updated. The first one is the client the game would use now.
-// An incomplete client is accepted after it: updating can repair it.
+// A USB drive without a client, or with an incomplete one, is also proposed: the client can be installed there.
 std::vector<Place> findPlaces() {
     std::vector<std::string> notes;
     const Place local{localFolder() + L"\\client", false};
-    const std::wstring usable = storage::firstUsable(storage::usbFolders(), notes), writable = storage::firstWritable(storage::usbFolders());
+    const std::wstring usable = storage::firstUsable(storage::usbFolders(), notes), writable = storage::firstInstallable(storage::usbFolders());
     if (!usable.empty()) return {Place{usable, true}, local};
     if (writable.empty()) return {local};
     if (storage::holdsClient(local.client)) return {local, Place{writable, true}};
@@ -341,18 +342,31 @@ struct Tool {
 
 namespace menu {
 
+constexpr uint64_t LISTENING = 1500, LISTENING_MAX = 4000;  // milliseconds
+
 bool requested() {
-    const auto dispatcher = CoreWindow::GetForCurrentThread().Dispatcher();
+    const CoreWindow window = CoreWindow::GetForCurrentThread();
+    // A short press can fall between two readings of the gamepad: the window receives it as a key.
+    bool key = false;
+    const auto registration = window.KeyDown(winrt::auto_revoke, [&key](const auto&, const KeyEventArgs& e) {
+        if (e.VirtualKey() == winrt::Windows::System::VirtualKey::GamepadMenu) key = true;
+    });
     const uint64_t start = GetTickCount64();
-    uint64_t foundAt = 0;
+    uint64_t activeAt = 0, foundAt = 0;
     for (;;) {
-        dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+        window.Dispatcher().ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+        const uint64_t elapsed = GetTickCount64() - start;
         bool found = false;
-        if (held(&found) & MENU) return true;
-        const uint64_t now = GetTickCount64();
-        if (found && !foundAt) foundAt = now;
-        // A gamepad that has just been announced can take a moment to give its real state.
-        if (foundAt ? now - foundAt >= 300 : now - start >= 1500) return false;
+        const bool pressed = (held(&found) & MENU) != 0 || key;
+        // Until the console gives the foreground to the app, the gamepad looks idle, even if a button is held.
+        if (!activeAt && window.ActivationMode() == CoreWindowActivationMode::ActivatedInForeground) activeAt = elapsed + 1;
+        if (found && !foundAt) foundAt = elapsed + 1;
+        const bool over = activeAt && foundAt ? elapsed >= (std::max)(activeAt, foundAt) + LISTENING : elapsed >= LISTENING_MAX;
+        if (pressed || over) {
+            journal::line(format("    Menu button: %s after %llu ms (app in the foreground at %llu, gamepad found at %llu, 0 if never)", pressed ? "pressed" : "not pressed",
+                                 static_cast<unsigned long long>(elapsed), static_cast<unsigned long long>(activeAt), static_cast<unsigned long long>(foundAt)));
+            return pressed;
+        }
         Sleep(15);
     }
 }
@@ -369,6 +383,7 @@ std::string run(const std::string& version) {
 
     const int toolCount = static_cast<int>(std::size(TOOLS));
     const std::vector<Place> places = findPlaces();
+    for (const auto& place : places) journal::line("    tools menu, possible place: " + placeName(place));
     size_t chosen = 0;
     std::string summary;
     for (int selected = 0;;) {
@@ -382,6 +397,7 @@ std::string run(const std::string& version) {
         Lines lines = {"Client: " + placeName(place),
                        "Revision: " + (complete ? revisionText(update::installedRevision(place.client)) : std::string("client missing or incomplete"))};
         if (!complete) lines.push_back("Choose \"Install or update the client\" to download it from PokeMMO's website.");
+        if (places.size() == 1) lines.push_back("No USB drive that accepts new files was found. To use one, plug it in and launch the app again.");
         if (chosen != 0 && storage::holdsClient(places[0].client)) lines.push_back("Note: the game now uses the client in " + placeName(places[0]) + ".");
         lines.push_back("");
         lines.push_back("To play, close the app and launch it again without holding Menu.");
